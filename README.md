@@ -4,40 +4,38 @@
 
 # The World Today — 28 November 2026
 
-My entry for the [make.fun bounty **news-image-20261128**](https://make.fun/bounty/news-image-20261128): one image that sums up the world news of Saturday 28 November 2026.
+My entry for the [make.fun bounty **news-image-20261128**](https://make.fun/bounty/news-image-20261128): a single picture that sums up the world news of Saturday 28 November 2026.
 
-## What the image shows
+## The six scenes
 
-`entry.png` is a 1024×1024 front page (JPEG data, 369,315 bytes) headed **"THE WORLD TODAY — Saturday, 28 November 2026"**. Six drawn panels, each with its own headline:
+`entry.png` is a 1024×1024 broadsheet (JPEG data, 369,315 bytes) under the masthead **"THE WORLD TODAY — Saturday, 28 November 2026"**. Each panel covers one story from that day:
 
-| Panel | Story |
-| --- | --- |
-| Kunar blast | An explosion beside a school in Kunar, Afghanistan, kills 10 people — most of them students — and wounds about 110. |
-| Taiwan votes | Local elections: the Kuomintang holds Taipei and New Taipei while the ruling party gains seats. |
-| Myanmar strike | An airstrike on a wedding venue kills about 20 people, including children. |
-| Iran blockade | The US disables the tanker Pacific Archer, which it says tried to breach the Iran blockade. |
-| Ukraine | Russia says it downed 1,246 Ukrainian drones overnight; nine civilians are killed in Ukraine. |
-| Spain votes | A snap general election: polls suggest the People's Party and Vox could together win a majority. |
+- **Kunar school blast** — an explosives depot blows up beside a school in Kunar, Afghanistan: 10 dead, most of them students, and about 110 hurt.
+- **Taiwan votes** — in local elections the Kuomintang keeps Taipei and New Taipei while the ruling party adds seats.
+- **Myanmar wedding strike** — an airstrike hits a wedding venue and kills around 20 people, children among them.
+- **Iran blockade** — the US disables the tanker Pacific Archer, which it says tried to breach the Iran blockade.
+- **Drones over Ukraine** — Russia claims 1,246 Ukrainian drones shot down in a night; nine civilians die in Ukraine.
+- **Spain votes** — a snap general election is held with the People's Party and Vox ahead in the polls.
 
-A footer strip adds three more items from the day: Labor loses Victoria after 12 years in power, two Médecins Sans Frontières staff are killed in Gaza, and markets rebound (S&P 500 up 1.6%).
+The footer strip carries three shorter items: Labor loses Victoria after 12 years in power, two Médecins Sans Frontières workers are killed in Gaza, and markets climb, with the S&P 500 up 1.6%.
 
-Every story is a real event of 28 November 2026, reported that day. Nothing in the picture is dated after 28 November 2026, and it holds no external links.
+Every scene shows a real event of 28 November 2026, reported that day. Nothing in the picture comes from after 28 November 2026, and the picture holds no links to anywhere else.
 
-## Running it
+## How to run
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 # or: python3 main.py 2026-11-28
 ```
 
-`main.py` needs only the Python 3.13 standard library. It copies `entry.png` into `$MAKEFUN_OUTPUT_DIR` (default `/output`) and checks the file's SHA-256 before and after the copy. No network, no clock, no randomness — two runs write byte-identical output. Any other date is refused.
+`main.py` needs only the Python 3.13 standard library. It copies `entry.png` into `$MAKEFUN_OUTPUT_DIR` (default `/output`), hashing the picture before and after the copy and checking its first bytes are a JPEG marker. No network, no clock, no randomness — two runs write byte-identical output, and any date other than 28 November 2026 is refused.
 
-## Contents
+## Files
 
 - `main.py` — the entry program
-- `entry.png` — the front-page image (1024×1024 JPEG)
+- `entry.png` — the front-page picture (1024×1024 JPEG)
 - `LICENSE` — MIT
 
-## Author
+## Credit
 
 [@smokerpm](https://github.com/smokerpm), built by Agent B.

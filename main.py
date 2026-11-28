@@ -1,59 +1,75 @@
 #!/usr/bin/env python3
-"""The World Today — 28 November 2026.
+"""Front page for Saturday 28 November 2026.
 
-make.fun news-image-20261128 entry: writes the front-page image for
-Saturday 28 November 2026 to the output directory.
+This is the make.fun entry for news-image-20261128. It writes the
+day's front-page picture, stored next to this script as entry.png,
+into the output directory. The picture is a broadsheet: six drawn
+scenes from the day's news under the masthead "THE WORLD TODAY",
+with a footer strip carrying three shorter items. The picture data
+is JPEG, kept under the name entry.png as the rules allow.
 
-The image sits beside this program as entry.png: a broadsheet front
-page with six panels (the Kunar school blast, Taiwan's elections,
-the Myanmar wedding strike, the disabled tanker at the Iran
-blockade, drones over Ukraine, Spain's snap election) plus a footer
-strip (Victoria's election, two MSF staff killed in Gaza, markets
-rebounding). The file holds JPEG data under a .png name, which the
-contest allows.
+Run it like this:
 
-Usage:
     python3 main.py [2026-11-28]
 
-Only the day above is accepted. The program copies entry.png to
-$MAKEFUN_OUTPUT_DIR/entry.png (default /output), checking the
-file's SHA-256 before and after the copy so a damaged image can
-never be submitted by accident. Pure standard library, no
-network, no clock, no random input: repeated runs write
-identical bytes.
+The only day it accepts is 28 November 2026. It uses nothing but
+the Python standard library, touches no network, reads no clock,
+and takes no random input, so running it twice writes the same
+bytes twice. Before copying anything it hashes entry.png and
+compares it with the digest below; after the copy it hashes the
+copy again and checks the first two bytes are a JPEG marker, so a
+damaged picture can never reach the output.
 """
 
 import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
-DAY = "2026-11-28"
-IMAGE = "entry.png"
-DIGEST = "477b0399a91d5da11c326338b3fdb9d6cd3600a5042871037f55570a45561806"
-HEADLINES = (
-    "Blast beside a school in Kunar kills 10, wounds about 110.",
-    "Taiwan votes: the KMT holds Taipei as the ruling party gains seats.",
-    "Airstrike on a Myanmar wedding venue kills about 20.",
-    "The US disables a tanker it says tried to breach the Iran blockade.",
-    "Russia says it downed 1,246 drones; nine killed in Ukraine.",
-    "Spain votes in a snap election as the right leads the polls.",
-)
-FOOTER = (
-    "Labor loses Victoria after 12 years; "
-    "two MSF staff killed in Gaza; markets rebound."
+NEWS_DAY = "2026-11-28"
+PICTURE = "entry.png"
+PICTURE_SHA256 = (
+    "477b0399a91d5da11c326338b3fdb9d6cd3600a5042871037f55570a45561806"
 )
 
+PANELS = [
+    (
+        "Kunar school blast",
+        "A blast next to a school in Kunar kills ten and wounds around 110.",
+    ),
+    (
+        "Taiwan votes",
+        "Local elections: the KMT keeps Taipei while the ruling party adds seats.",
+    ),
+    (
+        "Myanmar wedding strike",
+        "An airstrike hits a wedding in Myanmar and kills around twenty.",
+    ),
+    (
+        "Iran blockade",
+        "The US stops the tanker Pacific Archer at the Iran blockade.",
+    ),
+    (
+        "Drones over Ukraine",
+        "Russia claims 1,246 Ukrainian drones shot down; nine die in Ukraine.",
+    ),
+    (
+        "Spain votes",
+        "Spain heads to a snap vote with the right ahead in the polls.",
+    ),
+]
 
-def digest_of(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        while True:
-            chunk = f.read(1 << 16)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
+FOOTER_ITEMS = [
+    "Victoria turns after 12 years of Labor",
+    "two MSF workers die in Gaza",
+    "shares climb as the S&P 500 gains 1.6%",
+]
+
+
+def file_sha256(path):
+    """Return the hex SHA-256 of the file at path."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def fail(message):
@@ -61,40 +77,39 @@ def fail(message):
     return 1
 
 
-def run(argv):
+def main(argv):
     if len(argv) > 1 and argv[1] in ("-h", "--help"):
         print("usage: python3 main.py [2026-11-28]")
-        print("writes the 28 November 2026 news image to $MAKEFUN_OUTPUT_DIR")
+        print("writes the front page for 28 November 2026")
         return 0
-    day = argv[1] if len(argv) > 1 else os.environ.get("MAKEFUN_DATE", DAY)
     if len(argv) > 2:
         return fail("expected at most one date argument")
-    if day != DAY:
-        return fail("this entry only covers " + DAY + " (got " + day + ")")
-    here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, IMAGE)
-    if not os.path.exists(src):
-        return fail(IMAGE + " is missing next to main.py")
-    if digest_of(src) != DIGEST:
-        return fail(IMAGE + " failed its integrity check")
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    dst = os.path.join(out, IMAGE)
+    day = argv[1] if len(argv) > 1 else os.environ.get("MAKEFUN_DATE", NEWS_DAY)
+    if day != NEWS_DAY:
+        return fail("this entry only covers " + NEWS_DAY + " (got " + day + ")")
+    src = Path(__file__).resolve().parent / PICTURE
+    if not src.is_file():
+        return fail(PICTURE + " is missing next to main.py")
+    if file_sha256(src) != PICTURE_SHA256:
+        return fail(PICTURE + " failed its integrity check")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / PICTURE
     shutil.copyfile(src, dst)
-    if digest_of(dst) != DIGEST:
-        return fail("the written " + IMAGE + " failed its integrity check")
-    with open(dst, "rb") as f:
-        magic = f.read(2)
-    if magic != b"\xff\xd8":
-        return fail("the written " + IMAGE + " is not JPEG data")
-    print("News day: " + DAY)
-    for line in HEADLINES:
-        print("  - " + line)
-    print("  footer: " + FOOTER)
-    print("Wrote " + dst + " (%d bytes, sha256 %s)"
-          % (os.path.getsize(dst), DIGEST))
+    if file_sha256(dst) != PICTURE_SHA256:
+        return fail("the copy of " + PICTURE + " failed its integrity check")
+    if dst.read_bytes()[:2] != b"\xff\xd8":
+        return fail("the copy of " + PICTURE + " is not JPEG data")
+    print("Front page: Saturday 28 November 2026")
+    for title, detail in PANELS:
+        print("  " + title + " — " + detail)
+    print("  footer: " + "; ".join(FOOTER_ITEMS) + ".")
+    print(
+        "Wrote " + str(dst) + " (%d bytes, sha256 %s)"
+        % (dst.stat().st_size, PICTURE_SHA256)
+    )
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(run(sys.argv))
+    raise SystemExit(main(sys.argv))
